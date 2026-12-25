@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Pit wall • Wrecking Cash</title>
+    <link rel="icon" href="/wrecking-cash/cash.svg" />
+    <style>
+      /*STYLE*/
+    </style>
+    <script defer src="/wrecking-cash/dashboard/app.js"></script>
+  </head>
+  <body>
+    <main class="dash">
+      <header>
+        <a class="brand" href="/wrecking-cash/"
+          ><img src="/wrecking-cash/cash.svg" width="33" alt="" />Wrecking <b>Cash</b></a
+        >
+        <div class="live"><i></i><span id="live">Connecting</span></div>
+        <form method="post" action="/wrecking-cash/dashboard/exit"><button>Sign out</button></form>
+      </header>
+      <div class="title">
+        <div>
+          <div class="eyebrow">Private &nbsp; / &nbsp; Opted-in play</div>
+          <h1>Pit wall</h1>
+        </div>
+        <div class="range" aria-label="UTC dates">
+          <button data-period="1">Today</button><button data-period="7" aria-pressed="true">7 days</button
+          ><button data-period="30">30 days</button>
+        </div>
+      </div>
+      <div class="update">
+        <span id="sync" role="status">Reading the latest runs…</span><button id="refresh">↻ Refresh</button>
+      </div>
+      <div id="report"></div>
+      <footer>
+        UTC dates · Refreshes every 30 seconds · Active means seen driving in the last minute. Players are
+        opted-in browsers with rotating IDs. These figures are estimates.
+      </footer>
+    </main>
+  </body>
+</html>

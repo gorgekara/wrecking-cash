@@ -1,0 +1,43 @@
+{
+  "name": "wrecking-cash",
+  "version": "1.7.0",
+  "description": "An original miniature-city vault-swinging arcade chase.",
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "build": "node build.js",
+    "start": "node serve.js",
+    "test:browser": "node tests/browser.js",
+    "test:camera": "node tests/camera.js",
+    "stills": "node tests/stills.js",
+    "clip": "node tests/clip.js",
+    "tow": "node tests/tow.js",
+    "test:lockdown": "node tests/lockdown-browser.js",
+    "lockdown:media": "node tests/lockdown-media.js",
+    "test:realtime": "node tests/realtime.js",
+    "test:builds": "node tests/builds.js",
+    "test:twin": "node tests/twin-browser.js",
+    "twin:media": "node tests/twin-media.js",
+    "tangle:media": "node tests/tangle-media.js",
+    "test:interaction": "node tests/interaction-browser.js",
+    "test:fleet": "node tests/fleet-browser.js",
+    "fleet:media": "node tests/fleet-media.js",
+    "test:earnings": "node tests/earnings.js",
+    "build:web": "node build.js --web",
+    "dev:web": "npm run build:web && wrangler dev --ip 127.0.0.1",
+    "deploy": "npm run build:web && wrangler deploy",
+    "test:web": "node tests/web-browser.js"
+  },
+  "license": "UNLICENSED",
+  "type": "module",
+  "dependencies": {
+    "@fontsource/anton": "^5.3.1",
+    "@fontsource/barlow-condensed": "^5.3.1",
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "playwright": "^1.66.1",
+    "wrangler": "^4.177.0"
+  },
+  "private": true
+}

@@ -1,0 +1,68 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#10182a"><title>Wrecking Cash</title><style>/*CSS*/</style></head><body data-mode="load">
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="token" viewBox="0 0 32 32"><circle cx="16" cy="17" r="14" fill="#c96a14" stroke="#66330a"/><circle cx="16" cy="15" r="13" fill="#ffba1c" stroke="#ffe873" stroke-width="3"/><path d="m16 5 7 10-7 10-7-10Z" fill="#fff1a0" stroke="#ed861a" stroke-width="1.3"/></symbol>
+<symbol id="sound" viewBox="0 0 24 24"><path d="M3 9h4l6-5v16l-6-5H3Z" fill="currentColor" stroke="none"/><path d="M16 8q4 4 0 8m3-11q6 7 0 14"/></symbol>
+<symbol id="quiet" viewBox="0 0 24 24"><path d="M3 9h4l6-5v16l-6-5H3Z" fill="currentColor" stroke="none"/><path d="m16 9 6 6m-6 0 6-6"/></symbol>
+<symbol id="bars" viewBox="0 0 24 24"><path stroke-width="5" d="M7 4v16M17 4v16"/></symbol>
+<symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M5 2v20l17-10Z"/></symbol>
+<symbol id="garage" viewBox="0 0 24 24"><path d="M2 21V7l10-4 10 4v14M6 21V10h12v11M6 14h12M6 18h12"/></symbol>
+<symbol id="left" viewBox="0 0 24 24"><path stroke-width="3.5" d="m16 4-9 8 9 8"/></symbol>
+<symbol id="right" viewBox="0 0 24 24"><path stroke-width="3.5" d="m8 4 9 8-9 8"/></symbol>
+<symbol id="wrench" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M22 7a7 7 0 0 1-9 7L6 21a3 3 0 1 1-4-4l7-7a7 7 0 0 1 9-9l-5 5 4 4 5-5Z"/></symbol>
+<symbol id="star" viewBox="0 0 24 24"><path stroke="none" fill="currentColor" d="m12 0 3.6 7.9 8.4.9-6.3 5.9 1.7 8.6L12 19l-7.4 4.3 1.7-8.6L0 8.8l8.4-.9Z"/></symbol>
+</defs></svg>
+<canvas id="scene" aria-label="Wrecking Cash 3D city"></canvas>
+<div id="shade"></div><div id="flash"></div>
+<div id="load">STARTING ENGINE…</div>
+<section id="front" hidden>
+ <h1 aria-label="Wrecking Cash"><span>WRECKING</span><strong>CASH</strong></h1>
+ <div id="menu"><div id="actions">
+  <button id="start" class="main"><svg><use href="#play"/></svg>PLAY <small>LOCKDOWN</small></button>
+  <button id="classic" class="minor">Classic</button>
+  <button id="bay" class="minor"><svg><use href="#garage"/></svg>Garage<i hidden></i></button>
+ </div>
+ <div id="record"></div></div>
+</section>
+<div id="guide" hidden>
+ <span><kbd>←</kbd><kbd>→</kbd> Steer</span><span><kbd>Space</kbd> Drift</span><span><kbd>Esc</kbd> Pause</span>
+</div>
+<section id="hud" hidden>
+ <section id="survivalHUD" hidden>
+   <div id="clockline"><b id="timer"></b><span id="wave"></span></div>
+   <div id="experience"><i></i><strong></strong></div>
+   <div id="hunt" hidden><i></i><span></span></div>
+   <div id="rack"></div>
+ </section>
+ <div id="cash">$0</div>
+ <div id="purse" aria-label="Coins this run"><svg class="coin"><use href="#token"/></svg><span>0</span></div>
+ <div id="health"><svg><use href="#wrench"/></svg><div><b></b></div></div>
+ <div id="heat"></div>
+ <div id="mission"></div>
+ <div id="combo" hidden><strong></strong><span>COMBO</span><div></div></div>
+ <div id="dial"><b></b> KM/H<div id="charge"><i></i></div><span id="drive"></span></div>
+ <div id="binding" hidden><svg viewBox="0 0 32 24" aria-hidden="true"><path d="M2 6h3c6 0 15 12 21 12h4M2 18h3c6 0 15-12 21-12h4" stroke-width="3.6" stroke-linecap="round"/></svg><b></b><span></span><i></i></div>
+ <div id="tip"></div><div id="notice"></div>
+ <div id="reaction"></div><div id="payouts"></div>
+ <div id="touch">
+  <button data-key="ArrowLeft" aria-label="Steer left"><svg><use href="#left"/></svg></button>
+  <button data-key="ArrowRight" aria-label="Steer right"><svg><use href="#right"/></svg></button>
+  <button data-key="Space">DRIFT</button>
+ </div>
+</section>
+<section id="draft" hidden>
+ <header><small id="level"></small><h2>CHOOSE YOUR MOD</h2></header>
+ <div id="installed"></div><div id="cards"></div><footer>Run only &nbsp; / &nbsp; +6 hull on pick &nbsp; / &nbsp; <span id="pickhow">Press 1, 2 or 3</span></footer>
+</section>
+<section id="modal" hidden>
+ <h2 id="heading"></h2><div id="detail"></div>
+ <button id="resume" class="main"></button>
+ <div class="links"><button id="home" class="minor">Main menu</button><button id="again" class="minor">Restart</button></div>
+</section>
+<section id="shop" hidden>
+ <header><h2>GARAGE</h2><div><b id="bank"></b><small id="career"></small></div></header>
+ <div id="garageTabs"><button id="fleet">Vehicles</button><button id="workshop">Starter rigs</button></div>
+ <div id="options"></div><div id="rigs" hidden></div>
+ <div id="deal"></div><footer><button id="save" class="main">Done</button><button id="back" class="minor">Cancel</button></footer>
+</section>
+<div id="lineup" hidden></div><nav hidden><button id="mute" aria-label="Mute"><svg><use href="#sound"/></svg></button><button id="pause" aria-label="Pause"><svg><use href="#bars"/></svg></button></nav>
+<script>/*JS*/</script></body></html>

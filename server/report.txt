@@ -1,0 +1,246 @@
+const $ = (s) => document.querySelector(s)
+let period = 7,
+  generation = 0,
+  filter = '',
+  snapshot
+const names = ['Bandit 440', 'Switchback', 'Hellion GT', 'Slipstream', 'Bulldog']
+const fmt = (n) => n.toLocaleString('en-US')
+const date = (d) =>
+  new Date(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' })
+const pct = (n, d) => (d ? Math.round((n / d) * 100) + '%' : '—')
+const time = (t) => {
+  const seconds = Math.round(t / 1000)
+  if (seconds >= 3600) return Math.floor(seconds / 3600) + 'h ' + Math.floor((seconds / 60) % 60) + 'm'
+  return Math.floor(seconds / 60) + 'm ' + (seconds % 60) + 's'
+}
+function section(title, desc, body) {
+  return '<section><h2>' + title + '</h2><p>' + desc + '</p>' + body + '</section>'
+}
+function metric(title, val, sub) {
+  return '<section><h3>' + title + '</h3><strong>' + val + '</strong><p>' + sub + '</p></section>'
+}
+const colors = ['var(--aqua)', 'var(--gold)', 'var(--rust)', 'var(--mint)']
+const strip = (segments, total) =>
+  '<div class="strip">' +
+  segments
+    .map((n, i) => '<i style="width:' + (100 * n) / (total || 1) + '%;background:' + colors[i] + '"></i>')
+    .join('') +
+  '</div>'
+const line = (label, n, d) =>
+  '<div class="row"><div class="label">' +
+  label +
+  '<span><b>' +
+  fmt(n) +
+  '</b> &nbsp; ' +
+  pct(n, d) +
+  '</span></div>' +
+  strip([n], d) +
+  '</div>'
+const split = (values) =>
+  '<div class="split">' + values.map(([k, v]) => '<span>' + k + '<b>' + v + '</b></span>').join('') + '</div>'
+function table(labels, rows) {
+  return (
+    '<div class="scroll"><table><thead><tr>' +
+    labels.map((l) => '<th>' + l + '</th>').join('') +
+    '</tr></thead><tbody>' +
+    (rows.length
+      ? rows.map((row) => '<tr>' + row.map((v) => '<td>' + v + '</td>').join('') + '</tr>').join('')
+      : '<tr><td colspan="' + labels.length + '">No runs in this period yet.</td></tr>') +
+    '</tbody></table></div>'
+  )
+}
+function crashes() {
+  const causes = [...new Set(snapshot.crashes.map((c) => c.cause || 'Unknown'))]
+  if (!causes.includes(filter)) filter = ''
+  const groups = Array(11).fill(0)
+  for (const c of snapshot.crashes) if (!filter || (c.cause || 'Unknown') === filter) groups[c.bucket] += c.n
+  const peak = Math.max(...groups, 1)
+  $('#causes').innerHTML =
+    '<option value="">All causes</option>' + causes.map((s) => '<option>' + s + '</option>').join('')
+  $('#causes').value = filter
+  $('#causes').onchange = (e) => {
+    filter = e.target.value
+    crashes()
+  }
+  $('#hist').innerHTML = groups
+    .map(
+      (n, i) =>
+        '<div title="' +
+        i * 30 +
+        ' seconds and up"><b>' +
+        n +
+        '</b><i style="height:' +
+        (n * 80) / peak +
+        'px"></i><span>' +
+        (i === 10 ? '5m+' : i * 30) +
+        '</span></div>',
+    )
+    .join('')
+  const byCause = causes
+    .map((c) => [
+      c,
+      snapshot.crashes.filter((r) => (r.cause || 'Unknown') === c).reduce((a, r) => a + r.n, 0),
+    ])
+    .sort((a, b) => b[1] - a[1])
+  $('#reasons').innerHTML = byCause.map(([label, n]) => line(label, n, snapshot.totals.losses)).join('')
+}
+function draw(data) {
+  snapshot = data
+  const t = data.totals,
+    cutoff = data.today - 86400000
+  const mature = data.cohorts.filter((c) => (data.period === 1 ? c.d === cutoff : c.d < cutoff))
+  const n = mature.reduce((sum, c) => sum + c.n, 0),
+    back = mature.reduce((sum, c) => sum + c.back, 0)
+  $('#live').textContent = fmt(t.live) + ' driving'
+  $('#sync').textContent =
+    (data.period === 1 ? 'Today' : date(data.since) + ' – ' + date(data.today)) +
+    ' UTC · Updated ' +
+    new Date(data.now).toISOString().slice(11, 19)
+  $('#report').innerHTML =
+    '<div class="metrics">' +
+    metric('Players', fmt(t.players), fmt(t.fresh) + ' new browsers') +
+    metric(
+      'Play sessions',
+      fmt(t.sessions),
+      (t.sessions ? (t.attempts / t.sessions).toFixed(1) : '—') + ' runs per session',
+    ) +
+    metric('Drive time', time(t.duration), time(t.median) + ' median session') +
+    metric(
+      'Next-day return',
+      pct(back, n),
+      n
+        ? back + ' of ' + n + (data.period === 1 ? ' from yesterday' : ' eligible players')
+        : 'Awaiting next-day data',
+    ) +
+    '</div><div class="grid">' +
+    section(
+      'Getaways',
+      'One run per start, including restarts and retries.',
+      split([
+        ['Runs', fmt(t.runs)],
+        ['Escapes', fmt(t.wins)],
+        ['Wrecks', fmt(t.losses)],
+        ['Direct retry', pct(t.retries, t.losses)],
+      ]) +
+        strip([t.lockdown, t.runs - t.lockdown], t.runs) +
+        '<div class="label"><span style="color:var(--aqua)">' +
+        fmt(t.lockdown) +
+        ' Lockdown</span><span style="color:var(--gold)">' +
+        fmt(t.runs - t.lockdown) +
+        ' Classic</span></div>' +
+        split([
+          ['Takedowns', fmt(t.kills)],
+          ['Coins collected', fmt(t.coins)],
+          ['Chain tangles', fmt(t.tangles)],
+        ]),
+    ) +
+    section(
+      'Launch traffic',
+      'X counts runs opened through the tagged trailer link.',
+      split([
+        ['X players', fmt(t.xPlayers)],
+        ['X runs', fmt(t.xRuns)],
+        ['Share of runs', pct(t.xRuns, t.runs)],
+      ]) +
+        table(
+          ['UTC date', 'Players', 'Runs', 'From X', 'Escapes'],
+          data.daily
+            .slice()
+            .reverse()
+            .map((d) => [date(d.d), d.players, d.runs, d.xRuns, d.wins]),
+        ),
+    ) +
+    section(
+      'Vault upgrades',
+      'Share of all Lockdown runs. Players can take both chain and weight upgrades.',
+      [
+        ['Reached level 2', t.leveled],
+        ['Vault attached', t.tow],
+        ['Long Chain', t.longer],
+        ['Ballast', t.heavier],
+        ['Double Tow', t.twin],
+        ['Chains tangled', t.tangled],
+        ['Escaped', t.wins],
+      ]
+        .map(([k, v]) => line(k, v, t.lockdown))
+        .join(''),
+    ) +
+    section(
+      'Wrecks by time',
+      '30-second intervals of driving. Includes both modes.',
+      '<div class="split"><label for="causes">Crash cause</label><select id="causes"></select></div><div id="hist" class="hist"></div><div id="reasons"></div>',
+    ) +
+    section(
+      'Session length',
+      'Runs less than 30 minutes apart stay together. Pauses and mod picks add no time.',
+      split([
+        ['Mean drive', time(t.mean)],
+        ['Median', time(t.median)],
+        ['Direct retries', fmt(t.retries)],
+      ]) +
+        strip([t.one, t.few, t.many, t.ten], t.sessions) +
+        split(
+          ['1 run', '2–4 runs', '5–9 runs', '10+ runs'].map((s, i) => [
+            '<i style="color:' + colors[i] + '">■</i> ' + s,
+            [t.one, t.few, t.many, t.ten][i],
+          ]),
+        ),
+    ) +
+    section(
+      'Garage picks',
+      'Starts by getaway car, across both modes.',
+      table(
+        ['Vehicle', 'Runs', 'Takedowns', 'Escapes'],
+        data.cars.map((c) => [names[c.car], c.runs, c.kills, c.wins]),
+      ),
+    ) +
+    section(
+      'Next-day retention',
+      'A new session on the next UTC day. Only completed days count toward the headline, except in Today.',
+      table(
+        ['First play', 'New', 'Returned', 'Rate'],
+        data.cohorts.map((c) => [
+          date(c.d),
+          c.n,
+          c.d === data.today ? '—' : c.back,
+          c.d === data.today ? 'Pending' : pct(c.back, c.n) + (c.d === cutoff ? ' so far' : ''),
+        ]),
+      ),
+    ) +
+    '</div>'
+  crashes()
+}
+async function refresh() {
+  const seq = ++generation
+  try {
+    const response = await fetch('/wrecking-cash/api/report?days=' + period, { cache: 'no-store' })
+    if (response.status === 401) return location.replace('/wrecking-cash/dashboard/')
+    if (!response.ok) throw Error()
+    const data = await response.json()
+    if (seq === generation) draw(data)
+  } catch {
+    if (seq === generation) {
+      $('#sync').textContent = 'Update failed. Retrying in 30 seconds.'
+      $('#live').textContent = 'Offline'
+    }
+  }
+}
+for (const b of document.querySelectorAll('[data-period]'))
+  b.onclick = () => {
+    period = Number(b.dataset.period)
+    for (const el of document.querySelectorAll('[data-period]')) el.setAttribute('aria-pressed', el === b)
+    $('#report').replaceChildren()
+    $('#sync').textContent = 'Loading…'
+    refresh()
+  }
+$('#refresh').onclick = refresh
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) refresh()
+})
+window.addEventListener('pageshow', (e) => {
+  if (e.persisted) location.reload()
+})
+refresh()
+setInterval(() => {
+  if (!document.hidden) refresh()
+}, 30000)
